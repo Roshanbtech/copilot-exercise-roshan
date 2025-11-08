@@ -52,6 +52,27 @@ def get_activities():
     return activities
 
 
+def available_spots(activity_name: str) -> int:
+    """Return the number of available spots for the given activity.
+
+    Raises HTTPException(404) if the activity does not exist.
+    """
+    if activity_name not in activities:
+        raise HTTPException(status_code=404, detail="Activity not found")
+
+    activity = activities[activity_name]
+    max_p = activity.get("max_participants", 0)
+    current = len(activity.get("participants", []))
+    spots = max_p - current
+    return spots if spots >= 0 else 0
+
+
+@app.get("/activities/{activity_name}/spots")
+def get_available_spots(activity_name: str):
+    """Endpoint returning available spots for an activity."""
+    return {"activity": activity_name, "available_spots": available_spots(activity_name)}
+
+
 @app.post("/activities/{activity_name}/signup")
 def signup_for_activity(activity_name: str, email: str):
     """Sign up a student for an activity"""
